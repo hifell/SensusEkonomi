@@ -294,6 +294,7 @@ with tab_ai:
             "1300 / 350,000"
         ])
     with col_in2:
+<<<<<<< HEAD
         in_tipe = st.selectbox(
             "Tipe Pekerjaan/Usaha Utama", 
             ["Dagang", "Pertanian", "Brilink", "Other (Karyawan/Wiraswasta Lain)"],
@@ -309,6 +310,11 @@ with tab_ai:
             placeholder="Contoh: Warga memiliki warung bakso tapi juga ada sawah 1/4 bahu. Agak tertutup masalah keuntungan sawah.",
             help="Tuliskan di sini jika warga memiliki lebih dari satu pekerjaan/sumber penghasilan agar AI bisa menggabungkan kalkulasi keuangannya secara wajar."
         )
+=======
+        in_tipe = st.selectbox("Tipe Pekerjaan/Usaha", ["Dagang", "Pertanian", "Brilink", "Other (Karyawan/Wiraswasta Lain)"])
+        in_usaha_spec = st.text_input("Detail Pekerjaan/Nama Usaha", placeholder="Contoh: Jual Serabi, Petani Padi, Buruh Bangunan")
+        in_catatan = st.text_area("Catatan Tambahan / Perilaku Warga (Opsional)", placeholder="Contoh: Warga ngeles kalau ditanya untung warungnya. Tapi warungnya lumayan ramai tiap sore.")
+>>>>>>> 658f229feb80f23c8605384dbf15126069414442
         
     if st.button("🪄 Bantu AI Lengkapi & Generate Data"):
         if not GEMINI_API_KEY:
@@ -332,7 +338,11 @@ with tab_ai:
                     """
                     
                     model = genai.GenerativeModel(
+<<<<<<< HEAD
                         model_name="models/gemini-2.5-flash",
+=======
+                        model_name="models/gemini-3.5-flash",
+>>>>>>> 658f229feb80f23c8605384dbf15126069414442
                         system_instruction=SYSTEM_INSTRUCTION
                     )
                     response = model.generate_content(user_prompt)
@@ -400,8 +410,12 @@ with tab_ai:
                 "Tipe Usaha", 
                 ["Other", "Dagang", "Pertanian", "Brilink"], 
                 index=["Other", "Dagang", "Pertanian", "Brilink"].index(ud.get("tipe", "Other")),
+<<<<<<< HEAD
                 key="g_tipe_usaha",
                 help="Kategori ini menentukan lembar/tabel perhitungan rumus mana yang digunakan di Sheet1 Excel BPS (Dagang, Tani, atau Brilink). Jika usaha ganda, pilih yang utama."
+=======
+                key="g_tipe_usaha"
+>>>>>>> 658f229feb80f23c8605384dbf15126069414442
             )
             
             # Setup fields
