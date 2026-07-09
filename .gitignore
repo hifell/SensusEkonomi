@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Local configuration / secrets
+.env
+.env.local
+
+# Streamlit config
+.streamlit/
+
+# individual exported excels (keep template and base)
+Sensus_Ekonomi_2026_*.xlsx
+debug_out.xlsx
+*.xlsx.bak
