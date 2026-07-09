@@ -60,6 +60,14 @@ LOGIKA ESTIMASI OTOMATIS:
   * Misal: Pekerjaan 'Buruh Pabrik', ART 3, listrik 450VA. Berarti pendapatan sebulan berkisar Rp 2.500.000 - Rp 3.500.000. Makan seminggu Rp 250.000, non-makanan sebulan Rp 600.000.
   * Misal: Pekerjaan 'Warung Kelontong', ART 4, listrik 900VA. Berarti omzet usaha tahunan berkisar Rp 60.000.000 - Rp 100.000.000. Hitung kulakan, operasional, dan laba bersih agar rasionya tepat.
 
+ATURAN PEMILIHAN TIPE:
+- "Dagang": pedagang, penjual, warung, toko, jasa (laundry, bengkel, salon, katering, dll) — apapun yang ada transaksi jual beli atau jasa berbayar dengan omzet.
+- "Pertanian": petani padi, kacang, sayur, peternak, nelayan, budidaya ikan — ada hasil panen/produksi.
+- "Brilink": agen BRILink, agen pulsa/ppob, agen perbankan — bisnis berbasis komisi transaksi.
+- "Pekerja Kasar": buruh tani, buruh bangunan, kuli angkut, tukang, sopir, ojek, cleaning service — upah harian/mingguan, tidak punya usaha sendiri.
+- "PROFESIONAL": guru, dokter, perawat, bidan, PNS, TNI, POLRI, insinyur, akuntan, pengacara — gaji bulanan tetap, biasanya berpendidikan.
+- "Other": pensiunan, ibu rumah tangga, tidak bekerja, atau yang tidak masuk kategori di atas.
+
 Output Anda HARUS berupa objek JSON bersih tanpa markdown ```json ... ``` dengan format:
 {
   "nama": "Nama Warga",
@@ -73,7 +81,7 @@ Output Anda HARUS berupa objek JSON bersih tanpa markdown ```json ... ``` dengan
   "art": 4,
   "total_pendapatan_bulanan": 3500000,
   "usaha_details": {
-    "tipe": "Dagang|Pertanian|Brilink|Other",
+    "tipe": "Dagang|Pertanian|Brilink|Pekerja Kasar|PROFESIONAL|Other",
     "upah": 0,
     "b_produksi": 0,
     "kulakan": 48000000,
@@ -401,10 +409,13 @@ with tab_ai:
         with col_f2:
             st.markdown("#### 💼 Pendapatan & Rincian Usaha")
             ud = fd.get("usaha_details", {})
+            _TIPE_OPTIONS = ["Other", "Dagang", "Pertanian", "Brilink", "Pekerja Kasar", "PROFESIONAL"]
+            _tipe_from_ai = ud.get("tipe", "Other")
+            _tipe_idx = _TIPE_OPTIONS.index(_tipe_from_ai) if _tipe_from_ai in _TIPE_OPTIONS else 0
             tipe_usaha = st.selectbox(
                 "Tipe Usaha", 
-                ["Other", "Dagang", "Pertanian", "Brilink", "Pekerja Kasar", "PROFESIONAL"], 
-                index=["Other", "Dagang", "Pertanian", "Brilink", "Pekerja Kasar", "PROFESIONAL"].index(ud.get("tipe", "Other")),
+                _TIPE_OPTIONS,
+                index=_tipe_idx,
                 key="g_tipe_usaha",
                 help="Kategori ini menentukan lembar/tabel perhitungan rumus mana yang digunakan di Sheet1 Excel BPS (Dagang, Tani, atau Brilink). Jika usaha ganda, pilih yang utama."
             )
@@ -446,7 +457,19 @@ with tab_ai:
                 
                 laba_brilink_tahunan = pendapatan_tahunan - (kulakan + b_operasional)
                 total_pendapatan_bulanan = int(laba_brilink_tahunan / 12) if laba_brilink_tahunan > 0 else 0
-                
+
+            elif tipe_usaha == "Pekerja Kasar":
+                st.caption("💡 Pekerja kasar/buruh: pendapatan berupa upah harian, mingguan, atau borongan. Tidak ada omzet usaha.")
+                total_pendapatan_bulanan = st.number_input("Upah / Pendapatan Bulanan (Rp)", min_value=0, value=int(total_pendapatan_bulanan) or 2500000, step=100000, key="g_pendapatan_kasar")
+                b_operasional = st.number_input("Biaya Transport / Alat Kerja Bulanan (Rp)", min_value=0, value=int(ud.get("b_operasional", 0)), step=50000, key="g_op_kasar",
+                    help="Ongkos transport, sewa alat, atau biaya lain terkait pekerjaan.")
+
+            elif tipe_usaha == "PROFESIONAL":
+                st.caption("💡 Profesional/PNS/Guru/Tenaga Kesehatan: pendapatan berupa gaji tetap bulanan.")
+                total_pendapatan_bulanan = st.number_input("Gaji / Pendapatan Tetap Bulanan (Rp)", min_value=0, value=int(total_pendapatan_bulanan) or 3500000, step=100000, key="g_pendapatan_prof")
+                b_operasional = st.number_input("Potongan / Iuran Wajib Bulanan (Rp)", min_value=0, value=int(ud.get("b_operasional", 0)), step=50000, key="g_op_prof",
+                    help="Potongan BPJS, iuran koperasi, dll.")
+
             else:
                 total_pendapatan_bulanan = st.number_input("Pendapatan Bulanan Rumah Tangga (Rp)", min_value=0, value=int(total_pendapatan_bulanan), step=100000, key="g_pendapatan_bulanan")
 
